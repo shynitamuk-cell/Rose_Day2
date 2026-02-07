@@ -1,0 +1,841 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Enchanted Love</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        /* --- CORE VARIABLES & RESET --- */
+        :root {
+            --bg-color: #14021A;
+            --rose-red: #ff3b3b;
+            --rose-orange: #ff9e42;
+            --rose-yellow: #ffd700;
+            --rose-blue: #4287ff;
+            --rose-lavender: #c77dff;
+            --rose-pink: #ff85a2;
+            --rose-white: #f0f0f0;
+            --glass: rgba(255, 255, 255, 0.05);
+            --gold: #d4af37;
+            --text-glow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            background-color: var(--bg-color);
+            color: #eee;
+            font-family: 'Montserrat', sans-serif;
+            overflow: hidden; /* Prevent scrolling, controlled via JS */
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1000px;
+        }
+
+        /* --- BACKGROUND PARTICLES --- */
+        #canvas-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* --- SCENE MANAGEMENT --- */
+        .scene {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 2s ease-in-out;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .scene.active {
+            opacity: 1;
+            pointer-events: all;
+            z-index: 10;
+        }
+
+        /* --- TYPOGRAPHY --- */
+        h1, h2 { font-family: 'Cinzel', serif; font-weight: 700; text-shadow: var(--text-glow); margin-bottom: 20px; }
+        p { font-family: 'Playfair Display', serif; font-size: 1.2rem; line-height: 1.6; color: #ddd; max-width: 600px; margin: 0 auto 20px; }
+        .subtext { font-size: 0.9rem; font-style: italic; opacity: 0.7; margin-top: 10px; }
+        .microcopy { font-size: 0.85rem; font-family: 'Montserrat', sans-serif; opacity: 0.8; margin-bottom: 10px; display: block; }
+        
+        /* --- UI ELEMENTS --- */
+        button.btn-main {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 12px 30px;
+            font-family: 'Cinzel', serif;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.5s;
+            margin-top: 20px;
+            background: rgba(20, 2, 26, 0.6);
+        }
+        button.btn-main:hover {
+            border-color: var(--gold);
+            box-shadow: 0 0 15px var(--gold);
+            transform: scale(1.05);
+        }
+
+        /* --- SCREEN 1: THE CRYSTAL BUD --- */
+        .crystal-bud-container {
+            width: 100px;
+            height: 140px;
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.8s ease;
+        }
+        
+        .crystal-bud {
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 30% 30%, #ffcce6, #ff85a2 40%, #14021A 90%);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            box-shadow: 0 0 30px rgba(255, 133, 162, 0.4);
+            position: relative;
+            animation: pulse-bud 4s infinite ease-in-out;
+            clip-path: polygon(50% 0%, 100% 30%, 80% 100%, 20% 100%, 0% 30%);
+        }
+
+        .petal-layer {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 192, 203, 0.3);
+            transition: all 1.5s ease;
+            opacity: 0;
+        }
+
+        @keyframes pulse-bud {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 30px rgba(255, 133, 162, 0.4); }
+            50% { transform: scale(1.05); box-shadow: 0 0 50px rgba(255, 133, 162, 0.6); }
+        }
+
+        /* --- SCREEN 4: DREAM DOOR --- */
+        .dream-door {
+            width: 200px;
+            height: 300px;
+            border: 2px solid rgba(255,255,255,0.5);
+            border-radius: 100px 100px 0 0;
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+            box-shadow: 0 0 50px rgba(255, 255, 255, 0.1);
+            background: linear-gradient(to bottom, #2a0a38, #14021A);
+        }
+        .door-content {
+            opacity: 0; 
+            transition: opacity 1s;
+            display: flex; 
+            flex-wrap: wrap; 
+            justify-content: center; 
+            align-items: center;
+            height: 100%;
+            color: var(--gold);
+            font-size: 1.5rem;
+        }
+        .dream-door:hover .door-content { opacity: 1; }
+        .dream-door:hover { box-shadow: 0 0 80px rgba(255,255,255,0.3); }
+
+        /* --- SCREEN 5: HALL OF MEMORIES --- */
+        .tree-container {
+            position: relative;
+            width: 300px;
+            height: 400px;
+            margin-bottom: 20px;
+        }
+        .memory-tree {
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to top, #4a3b52, transparent);
+            margin: 0 auto;
+            position: relative;
+        }
+        .hall-petal {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            position: absolute;
+            cursor: pointer;
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+            transition: all 0.5s;
+            box-shadow: 0 0 10px rgba(255,255,255,0.1);
+        }
+        .hall-petal:hover { transform: scale(1.2); z-index: 100; }
+        .hall-petal.solved { box-shadow: 0 0 20px currentColor; background: currentColor; color: #000; }
+        
+        /* Positioning petals on the tree */
+        .hp-1 { bottom: 10%; left: -60px; color: var(--rose-red); }
+        .hp-2 { bottom: 25%; right: -60px; color: var(--rose-orange); }
+        .hp-3 { bottom: 40%; left: -80px; color: var(--rose-yellow); }
+        .hp-4 { bottom: 55%; right: -80px; color: var(--rose-blue); }
+        .hp-5 { bottom: 70%; left: -60px; color: var(--rose-lavender); }
+        .hp-6 { bottom: 85%; right: -60px; color: var(--rose-pink); }
+        .hp-7 { top: -20px; left: 50%; transform: translateX(-50%); color: var(--rose-white); }
+        .hp-7:hover { transform: translateX(-50%) scale(1.2); }
+
+        /* --- CHAMBER GENERAL STYLES --- */
+        .chamber-content {
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(10px);
+            padding: 30px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.1);
+            max-width: 800px;
+            width: 90%;
+            position: relative;
+        }
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            color: rgba(255,255,255,0.5);
+            cursor: pointer;
+            font-size: 0.9rem;
+            z-index: 20;
+        }
+        
+        /* --- INTERACTIVE TOOLS --- */
+        input[type="range"] {
+            width: 100%;
+            margin: 20px 0;
+            accent-color: var(--gold);
+        }
+        .sandbox {
+            margin: 20px 0;
+            height: 150px;
+            background: rgba(0,0,0,0.3);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 5px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .hint-box {
+            font-size: 0.8rem;
+            color: var(--gold);
+            margin-top: 10px;
+            min-height: 20px;
+        }
+
+        /* Specific Chamber Visuals */
+        .clock-face { width: 100px; height: 100px; border: 2px solid white; border-radius: 50%; position: relative; }
+        .clock-hand { position: absolute; top: 50%; left: 50%; width: 40px; height: 2px; background: red; transform-origin: left; transition: transform 0.5s; }
+        
+        .riemann-bar { display: inline-block; background: var(--rose-orange); bottom: 0; position: relative; transition: width 0.5s; }
+        
+        .wave-vis { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+        .wave-line { width: 100%; height: 2px; background: rgba(255,255,255,0.2); position: relative; }
+        .wave-dot { width: 10px; height: 10px; background: var(--rose-lavender); border-radius: 50%; position: absolute; transition: left 0.1s; }
+
+        /* --- FINAL LOCK --- */
+        .lock-grid {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        .lock-slot {
+            width: 50px;
+            height: 50px;
+            border: 1px dashed rgba(255,255,255,0.3);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+        .lock-slot.filled { border-style: solid; box-shadow: 0 0 10px currentColor; }
+
+        /* --- FINAL LETTER --- */
+        .letter-container {
+            text-align: left;
+            padding: 40px;
+            background: #fff;
+            color: #14021A;
+            max-width: 600px;
+            font-family: 'Playfair Display', serif;
+            position: relative;
+            box-shadow: 0 0 50px rgba(255, 255, 255, 0.2);
+            transform: translateY(50px);
+            opacity: 0;
+            transition: all 2s;
+        }
+        .letter-container.show { transform: translateY(0); opacity: 1; }
+        
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas-bg"></canvas>
+
+    <div id="scene-1" class="scene active">
+        <div class="crystal-bud-container" id="crystal-bud">
+            <div class="crystal-bud"></div>
+        </div>
+        <div style="margin-top: 50px;">
+            <p id="s1-text-1">In the quiet between heartbeats...</p>
+            <p id="s1-text-2" class="subtext" style="opacity:0">Touch the Crystal Bud to Awaken It.</p>
+        </div>
+    </div>
+
+    <div id="scene-2" class="scene">
+        <h1>Once...</h1>
+        <p id="s2-text">
+            Between dreams and decimals,<br>
+            between mojitos and moonlight,<br>
+            two minds touched...
+        </p>
+        <p class="subtext">...and a quiet spell began.</p>
+        <div class="subtext" style="margin-top:30px">Press the bud again</div>
+        <div class="crystal-bud-container" onclick="goToScene(3)" style="transform: scale(0.8);">
+            <div class="crystal-bud" style="box-shadow: 0 0 60px rgba(255,133,162,0.8);"></div>
+        </div>
+    </div>
+
+    <div id="scene-3" class="scene">
+        <h2 style="color: #ffccdd">Unfurling...</h2>
+        <p>Every memory is a petal.</p>
+        <p class="hidden-fade">Every petal holds a secret.</p>
+        <p class="hidden-fade">Tonight, they return to you.</p>
+        <button class="btn-main" onclick="goToScene(4)">Continue</button>
+    </div>
+
+    <div id="scene-4" class="scene">
+        <div class="dream-door" onclick="goToScene(5)">
+            <div class="door-content">
+                <span>&phi;</span> <span style="margin:0 15px">&infin;</span> <span>&radic;</span>
+            </div>
+        </div>
+        <h2 style="margin-top: 20px">Enter the Dream</h2>
+        <p class="subtext">A place where our memories breathe.</p>
+    </div>
+
+    <div id="scene-5" class="scene">
+        <h2 style="margin-bottom: 0;">The Hall of Memories</h2>
+        <p class="microcopy">Touch a petal to begin the remembering.</p>
+        
+        <div class="tree-container">
+            <div class="memory-tree"></div>
+            <div class="hall-petal hp-1" onclick="enterChamber('red')" id="petal-red">1</div>
+            <div class="hall-petal hp-2" onclick="enterChamber('orange')" id="petal-orange">2</div>
+            <div class="hall-petal hp-3" onclick="enterChamber('yellow')" id="petal-yellow">3</div>
+            <div class="hall-petal hp-4" onclick="enterChamber('blue')" id="petal-blue">4</div>
+            <div class="hall-petal hp-5" onclick="enterChamber('lavender')" id="petal-lavender">5</div>
+            <div class="hall-petal hp-6" onclick="enterChamber('pink')" id="petal-pink">6</div>
+            <div class="hall-petal hp-7" onclick="enterChamber('white')" id="petal-white">&infin;</div>
+        </div>
+        
+        <button id="final-gate-btn" class="btn-main" style="display:none; margin-top:0;" onclick="enterFinalGate()">Open The London Lock</button>
+    </div>
+
+    <div id="scene-veil" class="scene" style="background: rgba(20,2,26,0.95); z-index: 50;">
+        <div class="chamber-content" style="text-align: center;">
+            <p>Before you step into this chamber of memory,<br>carry this with you:</p>
+            <p style="color: var(--gold)">Here, love is an element.<br>Magic is a method.</p>
+            <div style="font-size: 2rem; margin: 20px;">🌹 ✨ 🔍</div>
+            <button class="btn-main" onclick="liftVeil()">Lift the Veil</button>
+        </div>
+    </div>
+
+    <div id="scene-chamber" class="scene">
+        <div class="back-btn" onclick="returnToHall()">&larr; Back to Hall</div>
+        <div class="chamber-content" id="chamber-dynamic-content">
+            </div>
+    </div>
+
+    <div id="scene-final" class="scene">
+        <h2>The London Lock</h2>
+        <p>Arrange the petals of our story to unlock the promise.</p>
+        <div class="lock-grid" id="lock-grid">
+            </div>
+        <div class="lock-grid" id="petal-inventory">
+            </div>
+        <div id="final-message-area"></div>
+    </div>
+
+    <script>
+        /* --- STATE & DATA --- */
+        const state = {
+            red: false, orange: false, yellow: false, blue: false, lavender: false, pink: false, white: false
+        };
+
+        let currentChamber = '';
+
+        const riddles = {
+            red: {
+                title: "Chamber 1: The Number-Theoretic Duet",
+                color: "var(--rose-red)",
+                intro: "Two minds circled a single chalkboard... co-conspirators in arithmetic theatre.",
+                riddle: "In a court where integers wear crowns, only the units keep their titles. Count the proud; raise one to that number and see it return to courtesy. Which theorem names this ritual of modular civility?",
+                hint: "Look for numbers that share no common element. The name is Euler's.",
+                type: "input",
+                answer: "euler",
+                visual: `<div class="sandbox"><div class="clock-face"><div class="clock-hand" id="red-hand"></div></div></div>`
+            },
+            orange: {
+                title: "Chamber 2: The Accumulative Whisper",
+                color: "var(--rose-orange)",
+                intro: "Mama taught that small gifts, stacked, become a fortune.",
+                riddle: "A river's breadth becomes an area by laying infinitesimal planks beneath its whisper. What summation, named after a man who listened to partitions, formalises this?",
+                hint: "The sum is named for an early partitioner. Starts with R.",
+                type: "slider-orange",
+                answer: "riemann",
+                visual: `<div class="sandbox" id="orange-box" style="align-items: flex-end; padding-bottom:10px; gap:2px;"></div>`
+            },
+            yellow: {
+                title: "Chamber 3: The Mechanical Liaison",
+                color: "var(--rose-yellow)",
+                intro: "We swung apart until we learned to move as one.",
+                riddle: "Two oscillants, slight in their difference, once danced in ignorance — until at a special tempo they shout. Call the phenomenon where modest tremor turns into shared crescendo.",
+                hint: "The name shares a root with 'resound'.",
+                type: "slider-yellow",
+                answer: "resonance",
+                visual: `<div class="sandbox"><canvas id="yellow-canvas" width="300" height="150"></canvas></div>`
+            },
+            blue: {
+                title: "Chamber 4: The Perfect Blend",
+                color: "var(--rose-blue)",
+                intro: "In our Leozera glass we found a ratio that would not yield to flame.",
+                riddle: "Two liquids conspire: at a particular mix their vapours mirror the liquid's identity. Distillation is rendered impotent. Name the obstinate blend.",
+                hint: "Boil twice, get the same. Starts with 'A'.",
+                type: "slider-blue",
+                answer: "azeotrope",
+                visual: `<div class="sandbox" style="position:relative"><div id="blue-liq" style="width:100px; height:100px; background:blue; border-radius:50%; opacity:0.5; position:absolute;"></div><div id="blue-vap" style="width:100px; height:100px; background:cyan; border-radius:50%; opacity:0.5; position:absolute; left: 150px;"></div></div>`
+            },
+            lavender: {
+                title: "Chamber 5: Wave Superposition",
+                color: "var(--rose-lavender)",
+                intro: "Your steadiness met my tempest and the world made space for both.",
+                riddle: "Two disturbances meet. Where peaks embrace peaks, amplitude swells. What principle of superposed motion describes their algebraic rendezvous?",
+                hint: "Add the displacements. Interference.",
+                type: "slider-lavender",
+                answer: "interference",
+                visual: `<div class="sandbox"><div class="wave-vis"><div class="wave-line"><div class="wave-dot" id="lav-dot" style="left:0"></div><div class="wave-dot" id="lav-dot-2" style="left:100%"></div></div></div></div>`
+            },
+            pink: {
+                title: "Chamber 6: Fugitive Pull",
+                color: "var(--rose-pink)",
+                intro: "In the hush between breaths, a timid tug drew us nearer.",
+                riddle: "Even the proudest neutral cloud can momentarily lean. Name the ephemeral-born attraction that grants even noble loners a temporary company.",
+                hint: "London dispersion forces.",
+                type: "click-pink",
+                answer: "london",
+                visual: `<div class="sandbox" id="pink-sand" style="cursor:pointer;"><div id="p1" style="width:20px;height:20px;background:white;border-radius:50%;position:absolute;"></div><div id="p2" style="width:20px;height:20px;background:pink;border-radius:50%;position:absolute;"></div></div>`
+            },
+          white: {
+                title: "Chamber 7: The Infinite Promise",
+                color: "var(--rose-white)",
+                intro: "Enumerate our mornings. Let them climb beyond any ledger.",
+                riddle: "If each dawn is a term in a sequence that never bows to a bound, what formal destination receives such unshackled growth?",
+                hint: "The symbol is a sideways 8.",
+                type: "input-white",
+                answer: "infinity",
+                visual: `<div class="sandbox" id="white-sand" style="flex-direction:column; overflow-y:auto; color:white; font-size:0.8rem;"></div>`
+            }
+        };
+
+        /* --- SCENE TRANSITIONS --- */
+        function switchScene(id) {
+            document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+            setTimeout(() => {
+                document.getElementById(id).classList.add('active');
+            }, 500);
+        }
+
+        // Scene 1 Interaction
+        document.getElementById('crystal-bud').addEventListener('click', () => {
+            document.getElementById('s1-text-1').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('s1-text-1').innerText = "...a story waited to bloom.";
+                document.getElementById('s1-text-1').style.opacity = '1';
+                document.getElementById('s1-text-2').style.opacity = '1';
+                
+                // Change click to next scene
+                document.getElementById('crystal-bud').onclick = () => {
+                    switchScene('scene-2');
+                };
+            }, 1000);
+        });
+
+        function goToScene(n) {
+            switchScene(`scene-${n}`);
+            if(n === 5) renderHall();
+        }
+
+        /* --- HALL OF MEMORIES --- */
+        function renderHall() {
+            let solvedCount = 0;
+            const keys = Object.keys(state);
+            keys.forEach(k => {
+                const el = document.getElementById(`petal-${k}`);
+                if(state[k]) {
+                    el.classList.add('solved');
+                    el.innerText = "✓";
+                    solvedCount++;
+                }
+            });
+
+            if(solvedCount === 7) {
+                document.getElementById('final-gate-btn').style.display = 'inline-block';
+            }
+        }
+
+        function enterChamber(color) {
+            if(state[color]) return; // Already solved
+            currentChamber = color;
+            switchScene('scene-veil');
+        }
+
+        function liftVeil() {
+            buildChamber(currentChamber);
+            switchScene('scene-chamber');
+        }
+
+        function returnToHall() {
+            switchScene('scene-5');
+        }
+
+        /* --- CHAMBER LOGIC --- */
+        function buildChamber(color) {
+            const data = riddles[color];
+            const container = document.getElementById('chamber-dynamic-content');
+            
+            let interactionHTML = '';
+            
+            // Generate Interaction based on type
+            if(data.type === 'input') {
+                interactionHTML = `
+                    <input type="text" id="puzzle-input" placeholder="Type answer..." style="padding:10px; background:rgba(255,255,255,0.1); border:1px solid #555; color:white; width:100%;">
+                    <button class="btn-main" onclick="checkAnswer()">Cast Spell</button>
+                `;
+            } else if (data.type === 'slider-orange') {
+                interactionHTML = `
+                    <input type="range" min="1" max="50" value="1" id="puzzle-slider" oninput="updateOrange(this.value)">
+                    <p style="font-size:0.8rem">Adjust the planks to smooth the curve</p>
+                    <div id="orange-choice" style="display:none; margin-top:10px;">
+                        <button class="btn-main" style="font-size:0.8rem; padding:5px 10px;" onclick="solvePuzzle()">Riemann Sum</button>
+                        <button class="btn-main" style="font-size:0.8rem; padding:5px 10px;" onclick="failAnim()">Newton Limit</button>
+                    </div>
+                `;
+            } else if (data.type === 'slider-yellow') {
+                interactionHTML = `
+                    <input type="range" min="1" max="100" value="50" id="yellow-slider" oninput="updateYellow(this.value)">
+                    <button class="btn-main" id="yellow-btn" style="opacity:0.5; pointer-events:none;" onclick="solvePuzzle()">Resonate</button>
+                `;
+            } else if (data.type === 'slider-blue') {
+                interactionHTML = `
+                    <input type="range" min="0" max="100" value="0" id="blue-slider" oninput="updateBlue(this.value)">
+                    <button class="btn-main" id="blue-btn" style="opacity:0.5; pointer-events:none;" onclick="solvePuzzle()">Distill</button>
+                `;
+            } else if (data.type === 'slider-lavender') {
+                interactionHTML = `
+                    <input type="range" min="0" max="100" value="0" oninput="updateLavender(this.value)">
+                    <button class="btn-main" id="lav-btn" style="opacity:0.5; pointer-events:none;" onclick="solvePuzzle()">Interfere</button>
+                `;
+            } else if (data.type === 'click-pink') {
+                interactionHTML = `
+                    <p style="font-size:0.8rem">Click when they touch</p>
+                    <button class="btn-main" id="pink-btn" onclick="checkPink()">Capture Moment</button>
+                `;
+            } else if (data.type === 'input-white') {
+                interactionHTML = `
+                    <input type="text" id="white-input" placeholder="Add a dream..." style="padding:10px; background:rgba(255,255,255,0.1); border:1px solid #555; color:white; width:70%;">
+                    <button class="btn-main" style="padding:10px;" onclick="addDream()">Add</button>
+                    <button class="btn-main" id="white-solve" style="display:none; margin-top:10px;" onclick="solvePuzzle()">Seal the Promise</button>
+                `;
+            }
+
+            container.innerHTML = `
+                <h2 style="color:${data.color}">${data.title}</h2>
+                <p class="microcopy">"${data.intro}"</p>
+                <hr style="border-color:rgba(255,255,255,0.2); margin:10px 0;">
+                <p style="font-size:1.1rem; color:#eee;">${data.riddle}</p>
+                ${data.visual}
+                ${interactionHTML}
+                <div class="hint-box" id="hint-display" onclick="this.innerText='${data.hint}'">Click for a whisper (Hint)</div>
+            `;
+            
+            // Initialize specific animations
+            if(data.type === 'slider-orange') setTimeout(()=>updateOrange(1), 100);
+            if(data.type === 'slider-yellow') initYellow();
+            if(data.type === 'click-pink') initPink();
+        }
+
+        /* --- PUZZLE MECHANICS --- */
+        function solvePuzzle() {
+            // Success Animation
+            const content = document.getElementById('chamber-dynamic-content');
+            content.innerHTML = `
+                <h2 style="color:var(--gold)">Petal Acquired</h2>
+                <div style="font-size:3rem; margin:20px;">🌹</div>
+                <p>The magic binds to you.</p>
+                <button class="btn-main" onclick="returnToHall()">Return</button>
+            `;
+            state[currentChamber] = true;
+        }
+
+        function failAnim() {
+            document.getElementById('chamber-dynamic-content').style.transform = "translateX(5px)";
+            setTimeout(() => document.getElementById('chamber-dynamic-content').style.transform = "translateX(-5px)", 50);
+            setTimeout(() => document.getElementById('chamber-dynamic-content').style.transform = "translateX(0)", 100);
+        }
+
+        // Red
+        function checkAnswer() {
+            const val = document.getElementById('puzzle-input').value.toLowerCase();
+            if(val.includes('euler')) solvePuzzle();
+            else failAnim();
+        }
+
+        // Orange (Riemann)
+        function updateOrange(val) {
+            const box = document.getElementById('orange-box');
+            box.innerHTML = '';
+            const width = 100 / val;
+            for(let i=0; i<val; i++) {
+                const h = 20 + (i/val)*80; // simple curve sim
+                box.innerHTML += `<div class="riemann-bar" style="width:${width}%; height:${h}%;"></div>`;
+            }
+            if(val > 45) document.getElementById('orange-choice').style.display = 'block';
+        }
+
+        // Yellow (Resonance)
+        let yellowCtx, yellowFrame;
+        function initYellow() {
+            const cvs = document.getElementById('yellow-canvas');
+            yellowCtx = cvs.getContext('2d');
+            animateYellow();
+        }
+        function animateYellow() {
+            if(currentChamber !== 'yellow') return;
+            yellowCtx.clearRect(0,0,300,150);
+            const t = Date.now() / 1000;
+            // Target freq is static, User freq varies
+            const userFreq = document.getElementById('yellow-slider') ? document.getElementById('yellow-slider').value / 10 : 5;
+            
+            // Draw Target Wave
+            yellowCtx.beginPath();
+            yellowCtx.strokeStyle = 'rgba(255,255,255,0.3)';
+            for(let x=0; x<300; x++) yellowCtx.lineTo(x, 75 + Math.sin(x*0.1 + t*8)*20);
+            yellowCtx.stroke();
+
+            // Draw User Wave
+            yellowCtx.beginPath();
+            yellowCtx.strokeStyle = 'var(--rose-yellow)';
+            // Visual resonance logic: if close to 8 (slider ~80), amplitude grows
+            let amp = 20;
+            if(userFreq > 7.5 && userFreq < 8.5) {
+                amp = 60; // Resonance!
+                document.getElementById('yellow-btn').style.opacity = '1';
+                document.getElementById('yellow-btn').style.pointerEvents = 'all';
+            } else {
+                document.getElementById('yellow-btn').style.opacity = '0.5';
+                document.getElementById('yellow-btn').style.pointerEvents = 'none';
+            }
+            for(let x=0; x<300; x++) yellowCtx.lineTo(x, 75 + Math.sin(x*0.1 + t*userFreq)*amp);
+            yellowCtx.stroke();
+            
+            requestAnimationFrame(animateYellow);
+        }
+
+        // Blue (Azeotrope)
+        function updateBlue(val) {
+            const liq = document.getElementById('blue-liq');
+            const vap = document.getElementById('blue-vap');
+            // Move vap towards liq
+            vap.style.left = (150 - val*1.5) + "px";
+            if(val > 90) {
+                document.getElementById('blue-btn').style.opacity = '1';
+                document.getElementById('blue-btn').style.pointerEvents = 'all';
+                liq.style.background = "#4287ff";
+                vap.style.background = "#4287ff";
+            }
+        }
+
+        // Lavender (Interference)
+        function updateLavender(val) {
+            const d1 = document.getElementById('lav-dot');
+            const d2 = document.getElementById('lav-dot-2');
+            d1.style.left = (val/2) + "%";
+            d2.style.left = (100 - val/2) + "%";
+            
+            if(val > 90) { // they meet in middle
+                document.getElementById('lav-btn').style.opacity = '1';
+                document.getElementById('lav-btn').style.pointerEvents = 'all';
+                d1.style.transform = "scale(2)";
+                d2.style.transform = "scale(2)";
+            }
+        }
+
+        // Pink (London)
+        function initPink() {
+            const box = document.getElementById('pink-sand');
+            const p1 = document.getElementById('p1');
+            const p2 = document.getElementById('p2');
+            let t = 0;
+            setInterval(() => {
+                if(currentChamber !== 'pink') return;
+                t += 0.05;
+                const x1 = 50 + Math.sin(t)*40;
+                const x2 = 150 + Math.cos(t * 1.3)*40; // Different speeds
+                p1.style.left = x1 + "px"; p1.style.top = "60px";
+                p2.style.left = x2 + "px"; p2.style.top = "60px";
+                
+                // Distance check logic is in click handler, but visual update here
+                const dist = Math.abs(x1 - x2);
+                if(dist < 30) {
+                    p1.style.boxShadow = "0 0 10px pink";
+                    p2.style.boxShadow = "0 0 10px pink";
+                } else {
+                    p1.style.boxShadow = "none";
+                    p2.style.boxShadow = "none";
+                }
+            }, 16);
+        }
+        
+        function checkPink() {
+            const p1 = document.getElementById('p1').getBoundingClientRect();
+            const p2 = document.getElementById('p2').getBoundingClientRect();
+            const dist = Math.abs(p1.x - p2.x);
+            if(dist < 40) solvePuzzle();
+            else failAnim();
+        }
+
+        // White (Infinity)
+        let dreamCount = 0;
+        function addDream() {
+            const inp = document.getElementById('white-input');
+            const box = document.getElementById('white-sand');
+            if(inp.value.trim() === "") return;
+            box.innerHTML += `<div>• ${inp.value}</div>`;
+            inp.value = "";
+            dreamCount++;
+            if(dreamCount >= 3) document.getElementById('white-solve').style.display = 'inline-block';
+            box.scrollTop = box.scrollHeight;
+        }
+
+        /* --- FINAL GATE LOGIC --- */
+        const correctOrder = ['red', 'orange', 'yellow', 'blue', 'lavender', 'pink', 'white'];
+        let userOrder = [];
+
+        function enterFinalGate() {
+            switchScene('scene-final');
+            const inv = document.getElementById('petal-inventory');
+            inv.innerHTML = '';
+            correctOrder.forEach(c => {
+                inv.innerHTML += `<div class="lock-slot filled" style="color:var(--rose-${c}); border-color:var(--rose-${c})" onclick="addToLock('${c}', this)">✿</div>`;
+            });
+            renderLockGrid();
+        }
+
+        function renderLockGrid() {
+            const grid = document.getElementById('lock-grid');
+            grid.innerHTML = '';
+            for(let i=0; i<7; i++) {
+                if(userOrder[i]) {
+                    grid.innerHTML += `<div class="lock-slot filled" style="color:var(--rose-${userOrder[i]})">✿</div>`;
+                } else {
+                    grid.innerHTML += `<div class="lock-slot"></div>`;
+                }
+            }
+            if(userOrder.length === 7) {
+                setTimeout(revealLetter, 1000);
+            }
+        }
+
+        function addToLock(color, el) {
+            if(el.style.opacity === '0') return;
+            userOrder.push(color);
+            el.style.opacity = '0'; // hide from inventory
+            renderLockGrid();
+        }
+
+        function revealLetter() {
+            const area = document.getElementById('final-message-area');
+            area.innerHTML = `
+                <div class="letter-container show">
+                    <p><strong>Mishtidoi,</strong></p>
+                    <p>We began as two propositions, neat and wary. Over chalk-dust and mojitos, whispers and midnight stitches, we proved — by stubborn practice and soft patience — that theorems can be lived and experiments can be loved.</p>
+                    <p>The math is solved. The physics, made kind. The chemistry refuses to separate. Now, with all petals gathered and the constellation whole, I ask you — not in proof, but in promise — will you keep being my constant?</p>
+                    <br>
+                    <p style="text-align:right">Happy Rose Day. Forever your babygirl,<br><strong>Aaluni. 🌹</strong></p>
+                </div>
+            `;
+            // Trigger confetti or final bloom visuals here
+            document.getElementById('lock-grid').style.display = 'none';
+            document.getElementById('petal-inventory').style.display = 'none';
+        }
+
+        /* --- PARTICLE SYSTEM --- */
+        const canvas = document.getElementById('canvas-bg');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const particles = [];
+        for(let i=0; i<50; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                vx: (Math.random() - 0.5) * 0.5,
+                vy: (Math.random() - 0.5) * 0.5,
+                size: Math.random() * 2,
+                alpha: Math.random()
+            });
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = 'white';
+            
+            particles.forEach(p => {
+                p.x += p.vx;
+                p.y += p.vy;
+                if(p.x < 0) p.x = canvas.width;
+                if(p.x > canvas.width) p.x = 0;
+                if(p.y < 0) p.y = canvas.height;
+                if(p.y > canvas.height) p.y = 0;
+                
+                ctx.globalAlpha = p.alpha;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+                ctx.fill();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+        animateParticles();
+
+    </script>
+</body>
+</html>
+  
